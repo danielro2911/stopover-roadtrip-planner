@@ -1,0 +1,14 @@
+flowchart LR
+    ORG(["Organizer"])
+    MEM(["Member (guest)"])
+    ADM(["Curator"])
+    SYS["StopOver<br/>Web app for group<br/>road trip planning"]
+    ROUTE[["Routing service<br/>car / bike / hike"]]
+    GEO[["Geocoding service"]]
+    OSM[["OpenStreetMap data<br/>POI import"]]
+    ORG -- "create trip, legs,<br/>invite, final plan" --> SYS
+    MEM -- "join, interests,<br/>voting, view plan" --> SYS
+    ADM -- "maintain POIs" --> SYS
+    SYS -- "request route/duration" --> ROUTE
+    SYS -- "search places" --> GEO
+    OSM -. "import" .-> SYS

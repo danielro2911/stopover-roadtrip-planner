@@ -1,0 +1,16 @@
+erDiagram
+    POI }o--o{ CATEGORY : "has"
+    TRIP ||--o{ MEMBER : "has (2-6)"
+    TRIP ||--o{ LEG : "route in legs"
+    LEG ||--o{ STOP : "suggested stops"
+    POI ||--o{ STOP : "used as"
+    MEMBER ||--o{ VOTE : "casts"
+    STOP ||--o{ VOTE : "receives"
+    MEMBER }o--o{ CATEGORY : "interests"
+    CATEGORY { string slug UK string name string icon }
+    POI { string slug UK string name float latitude float longitude int dwell_minutes bool active }
+    TRIP { string code UK string plan_token UK string title datetime start_datetime int days int daily_hours datetime expires_at bool invite_active }
+    MEMBER { string display_name uuid token UK bool is_organizer }
+    LEG { int order string from_name string to_name string mode }
+    STOP { float position float offset_km int detour_min float match_score bool manual }
+    VOTE { int value "+1 or -1" }

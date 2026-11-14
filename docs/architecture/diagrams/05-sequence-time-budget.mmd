@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor U as Member (browser)
+    participant V as Django view
+    participant B as TimeBudgetService
+    participant R as get_route (adapter)
+    participant C as Cache
+    participant X as OpenRouteService
+    participant D as Database
+    U->>V: GET /t/code/budget/partial/ (HTMX, after a vote or every 15 s)
+    V->>D: load legs, stops, votes
+    D-->>V: data
+    V->>B: compute_budget(trip)
+    loop every section: start, confirmed stops, end
+        B->>R: get_route(mode, a, b)
+        R->>C: lookup
+        alt cache hit
+            C-->>R: RouteResult
+        else miss
+            R->>X: directions request (only if API key set)
+            alt service answers
+                X-->>R: distance, duration
+            else error or no key
+                R-->>R: estimate from straight-line distance
+            end
+            R->>C: store result
+        end
+        R-->>B: distance, duration, estimated?
+    end
+    B->>B: add breaks, dwell times, distribute over days, add buffer
+    B-->>V: BudgetResult (status, utilisation, days)
+    V->>V: suggest_shortening() if status is too_much
+    V-->>U: HTML partial _budget.html

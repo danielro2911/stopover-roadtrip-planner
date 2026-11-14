@@ -1,0 +1,42 @@
+flowchart TB
+    subgraph CLIENT["Browser"]
+        UI["Pages: Django templates<br/>Bootstrap 5 + HTMX"]
+    end
+    subgraph SERVER["Django application (Python)"]
+        subgraph WEB["Web layer"]
+            VIEWS["Views and forms<br/>(validation, CSRF)"]
+            AUTH["Access control<br/>invitation code + session"]
+        end
+        subgraph DOMAIN["Domain layer (service modules)"]
+            TRIP["TripService"]
+            MEMBER["MemberService"]
+            SUGG["SuggestionService"]
+            VOTE["VotingService"]
+            BUDGET["TimeBudgetService"]
+            PLAN["PlanService"]
+        end
+        subgraph INFRA["Infrastructure layer"]
+            MODELS["Django models / ORM"]
+            RPORT["RoutingProvider adapter"]
+            GPORT["GeocodingProvider adapter"]
+            CACHE["Django cache"]
+        end
+        VIEWS --> AUTH
+        AUTH --> TRIP & MEMBER & SUGG & VOTE & BUDGET & PLAN
+        TRIP --> MODELS
+        MEMBER --> MODELS
+        SUGG --> MODELS
+        VOTE --> MODELS
+        SUGG --> RPORT
+        BUDGET --> RPORT
+        PLAN --> BUDGET
+        PLAN --> MODELS
+        RPORT --> CACHE
+    end
+    DB[("PostgreSQL")]
+    EXTR[["Routing service"]]
+    EXTG[["Geocoding service"]]
+    UI -- "HTTPS (HTML pages + partials)" --> VIEWS
+    MODELS --> DB
+    RPORT --> EXTR
+    GPORT --> EXTG
